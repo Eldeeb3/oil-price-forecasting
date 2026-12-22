@@ -1,99 +1,56 @@
+# Oil Price Forecasting
 
-first line
-second line
-line 3 on test branch after first push
-🗂 Project Structure
-bash
-Copy
-Edit
-Oil-Price-Forecasting/
-│
-├── data/
-│   └── oil_prices.csv           # Daily crude oil prices (May 1987 – April 2025)
-│
-├── notebooks/
-│   └── analysis.ipynb           # Main notebook with EDA, ARIMA, and Prophet models
-│
-├── outputs/
-│   └── oil_prices_trend.png     # Line plot of crude oil price over time
-│
-├── venv/                        # Python virtual environment (optional)
-│
-└── README.md                    # Project overview and instructions
-📊 Dataset
-Source: Daily historical crude oil prices.
+Forecasting daily Europe Brent crude oil prices in Python, comparing ARIMA, Prophet, and LSTM models.
 
-Range: May 1987 to April 2025
+## Dataset
 
-Format: CSV
+- Daily Brent spot prices in USD per barrel, May 1987 to April 2025
+- 9,636 daily records after cleaning
+- File: `data/oil_prices.csv`
 
-Columns:
+## What the notebook does
 
-Date: Daily timestamps
+1. Loads the CSV, parses dates, sorts the records, and removes missing values
+2. Plots the full price history
+3. Splits the data by time: first 80% for training (7,708 rows), last 20% for testing (1,928 rows)
+4. Trains ARIMA(5,1,0), Prophet, and LSTM models
+5. Compares them using RMSE
 
-Price: Crude oil price in USD per barrel
+## Results
 
-🔍 Notebook Overview (notebooks/analysis.ipynb)
-📥 Data Preparation
+| Model | RMSE (USD) | Forecast type |
+|---|---|---|
+| ARIMA (5,1,0) | 22.97 | Whole test period at once |
+| Prophet | 82.23 | Whole test period at once |
+| LSTM (60-day window) | 2.72 | One day ahead, using actual previous prices |
 
-Load oil_prices.csv
+ARIMA had a much lower error than Prophet on the long-range forecast.
 
-Drop missing values
+The LSTM result is not directly comparable with the other two. It predicts only the next day and sees the real prices from the previous 60 days, which is a much easier task.
 
-Parse Date column and set it as index
+## Limitations
 
-📈 Exploratory Data Analysis (EDA)
+- The LSTM scaler was fitted on the full dataset, so some test information reached the training step
+- There is no simple baseline yet, such as using yesterday's price as the forecast
 
-Visualize historical oil prices
+## Project structure
 
-Save oil_prices_trend.png to outputs/ folder
+```
+data/oil_prices.csv
+notebooks/analysis.ipynb
+outputs/oil_prices_trend.png
+README.md
+```
 
-🤖 Time Series Modeling
+## How to run
 
-Split data into training (80%) and testing (20%) sets
-
-Fit two forecasting models:
-
-ARIMA (AutoRegressive Integrated Moving Average)
-
-Prophet (Facebook’s time series forecasting model)
-
-📊 Model Evaluation
-
-Compare ARIMA vs Prophet forecast accuracy using RMSE (Root Mean Squared Error)
-
-Visual comparison of actual vs predicted values
-
-Visualize performance of both models on the test set
-
-🧰 Dependencies
-To reproduce the notebook, install the required libraries:
-
-bash
-Copy
-Edit
-pip install pandas numpy matplotlib seaborn scikit-learn statsmodels prophet tensorflow streamlit plotly joblib dill
-🛠️ How to Run This Project
-Clone or download the repository.
-
-(Optional) Set up a virtual environment:
-
-bash
-Copy
-Edit
-python -m venv venv
-source venv/bin/activate       # On Windows: venv\Scripts\activate
-Install dependencies.
-
-Open the notebook:
-
-bash
-Copy
-Edit
+```bash
+git clone https://github.com/Eldeeb3/oil-price-forecasting.git
+cd oil-price-forecasting
+pip install pandas numpy matplotlib scikit-learn statsmodels prophet tensorflow jupyter
 jupyter notebook notebooks/analysis.ipynb
-📌 Key Insights
-Prophet slightly outperforms ARIMA in capturing long-term trends.
+```
 
-Sharp oil price drops are visible around 2008 and 2020, corresponding to global crises.
+## Tools
 
-The model provides short-term forecasting capability based on historical trends.
+Python, pandas, NumPy, Matplotlib, scikit-learn, statsmodels, Prophet, TensorFlow/Keras, Jupyter Notebook
